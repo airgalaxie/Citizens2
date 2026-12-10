@@ -15,7 +15,7 @@ def detectGitBuildNumber = {
 }
 
 ext {
-    citizensVersion = "2.0.44"
+    citizensVersion = "2.0.45"
     javaRelease = 25
     buildNumber = providers.gradleProperty("BUILD_NUMBER")
             .orElse(providers.environmentVariable("BUILD_NUMBER"))
@@ -34,9 +34,9 @@ allprojects {
 ext.selectedModuleNames = {
     switch (rootProject.ext.gradleProfile) {
         case "dev":
-            return ["main", "v26_3_R1"]
+            return ["main", "v26_4_R1"]
         case "spigot-release":
-            return ["main", "v26_1_R1", "v26_2_R1", "v26_3_R1"]
+            return ["main", "v26_2_R1", "v26_3_R1", "v26_4_R1"]
         default:
             throw new GradleException("Unsupported Gradle profile '${rootProject.ext.gradleProfile}'. Use -Pprofile=dev or -Pprofile=spigot-release.")
     }
@@ -187,9 +187,9 @@ def configureNmsModule(Project nmsProject, String artifactName, String spigotVer
     }
 }
 
-configureNmsModule(project(":v26_1_R1"), "citizens-v26_1_R1", libs.versions.craftbukkitV261R1.get())
 configureNmsModule(project(":v26_2_R1"), "citizens-v26_2_R1", libs.versions.craftbukkitV262R1.get())
-configureNmsModule(project(":v26_3_R1"), "citizens-v26_3_R1", libs.versions.craftbukkit.get())
+configureNmsModule(project(":v26_3_R1"), "citizens-v26_3_R1", libs.versions.craftbukkitV263R1.get())
+configureNmsModule(project(":v26_4_R1"), "citizens-v26_4_R1", libs.versions.craftbukkit.get())
 
 configure(subprojects.findAll { it.name != "dist" && !rootProject.ext.selectedModuleNames().contains(it.name) }) {
     tasks.configureEach {
@@ -203,7 +203,7 @@ tasks.named("build") {
 
 tasks.register("devPlugin") {
     group = "build"
-    description = "Builds a reduced Citizens plugin jar using main and v26_3_R1."
+    description = "Builds a reduced Citizens plugin jar using main and v26_4_R1."
     dependsOn(":dist:pluginJar")
 }
 
