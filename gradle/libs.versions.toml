@@ -1,9 +1,9 @@
 [versions]
 shadow = "9.6.1"
-craftbukkit = "26.4-R0.1-SNAPSHOT"
+craftbukkit = "26.4.1-R0.1-SNAPSHOT"
 craftbukkitV263R1 = "26.3-R0.1-SNAPSHOT"
 craftbukkitV262R1 = "26.2-R0.1-SNAPSHOT"
-paper = "26.4.build.+"
+paper = "26.4.1.build.+"
 libby = "1.1.5"
 fastutil = "8.5.18"
 packetevents = "2.12.1"

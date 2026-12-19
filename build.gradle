@@ -5,10 +5,13 @@ plugins {
 
 def detectGitBuildNumber = {
     try {
-        def process = ["git", "rev-parse", "--short", "HEAD"].execute(null, rootDir)
-        def commit = process.text.trim()
-        process.waitFor()
-        return process.exitValue() == 0 && commit ? "Gradle-g${commit}" : "Gradle-build"
+        def git = providers.exec {
+            workingDir rootDir
+            commandLine "git", "rev-parse", "--short", "HEAD"
+            ignoreExitValue = true
+        }
+        def commit = git.standardOutput.asText.get().trim()
+        return git.result.get().exitValue == 0 && commit ? "Gradle-g${commit}" : "Gradle-build"
     } catch (Exception ignored) {
         return "Gradle-build"
     }
@@ -120,34 +123,38 @@ project(":main") {
             }
         }
 
-        compileOnly libs.spigot
+        compileOnly rootProject.libs.spigot
         compileOnly "io.papermc.paper:paper-api:${rootProject.ext.paperVersion}"
-        implementation libs.libby.bukkit
-        compileOnly libs.fastutil
-        compileOnly libs.packetevents.spigot
-        compileOnly libs.phtree
-        compileOnly libs.mocha
-        compileOnly libs.denizen
-        compileOnly libs.joml
-        implementation libs.json.simple
+        implementation rootProject.libs.libby.bukkit
+        compileOnly rootProject.libs.fastutil
+        compileOnly rootProject.libs.packetevents.spigot
+        compileOnly rootProject.libs.phtree
+        compileOnly rootProject.libs.mocha
+        compileOnly rootProject.libs.denizen
+        compileOnly rootProject.libs.joml
+        implementation rootProject.libs.json.simple
         api "net.citizensnpcs:citizensapi:${project.version}"
-        compileOnly libs.placeholderapi
-        compileOnly(libs.vaultapi) {
+        compileOnly rootProject.libs.placeholderapi
+        compileOnly(rootProject.libs.vaultapi) {
             exclude group: "org.bukkit", module: "bukkit"
         }
-        compileOnly libs.worldguard.bukkit
-        compileOnly libs.adventure.text.minimessage
-        compileOnly libs.adventure.platform.bukkit
-        compileOnly libs.scoreboard.library.api
-        compileOnly libs.scoreboard.library.implementation
-        testImplementation libs.reflections
+        compileOnly rootProject.libs.worldguard.bukkit
+        compileOnly rootProject.libs.adventure.text.minimessage
+        compileOnly rootProject.libs.adventure.platform.bukkit
+        compileOnly rootProject.libs.scoreboard.library.api
+        compileOnly rootProject.libs.scoreboard.library.implementation
+        testImplementation rootProject.libs.reflections
     }
 
+    def pluginVersion = project.version.toString()
+    def pluginBuildNumber = rootProject.ext.buildNumber.toString()
     processResources {
+        inputs.property("pluginVersion", pluginVersion)
+        inputs.property("pluginBuildNumber", pluginBuildNumber)
         filesMatching("plugin.yml") {
             filter { line ->
-                line.replace('${project.version}', project.version.toString())
-                        .replace('${BUILD_NUMBER}', rootProject.ext.buildNumber.toString())
+                line.replace('${project.version}', pluginVersion)
+                        .replace('${BUILD_NUMBER}', pluginBuildNumber)
             }
         }
     }
@@ -178,7 +185,7 @@ def configureNmsModule(Project nmsProject, String artifactName, String spigotVer
     }
 
     nmsProject.dependencies {
-        compileOnly nmsProject.project(":main")
+        compileOnly project(":main")
         if (classifier == null) {
             compileOnly "org.spigotmc:spigot:${spigotVersion}"
         } else {
