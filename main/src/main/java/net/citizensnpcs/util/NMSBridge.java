@@ -182,6 +182,11 @@ public interface NMSBridge {
 
     public void registerEntityClass(Class<?> clazz, Object type);
 
+    /** Returns true if the bridge handles WoolColor events instead of CitizensAPI. */
+    public default boolean registerSheepDyeListener() {
+        return false;
+    }
+
     public void remove(Entity entity);
 
     public void removeFromServerPlayerList(Player player);

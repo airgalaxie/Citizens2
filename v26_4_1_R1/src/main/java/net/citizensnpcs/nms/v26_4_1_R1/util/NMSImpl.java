@@ -1419,6 +1419,11 @@ public class NMSImpl implements NMSBridge {
     }
 
     @Override
+    public boolean registerSheepDyeListener() {
+        return SheepDyeListener.registerIfNeeded();
+    }
+
+    @Override
     public void remove(org.bukkit.entity.Entity entity) {
         getHandle(entity).remove(RemovalReason.DISCARDED);
     }

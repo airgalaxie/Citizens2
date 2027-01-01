@@ -233,7 +233,10 @@ public class CitizensTraitFactory implements TraitFactory, Listener {
         if (info.isDefaultTrait()) {
             defaultTraits.add(info);
         }
-        info.registerListener(CitizensAPI.getPlugin());
+        // WoolColor's only event uses an inherited handler list on Paper.
+        if (info.getTraitClass() != WoolColor.class || !NMS.registerSheepDyeListener()) {
+            info.registerListener(CitizensAPI.getPlugin());
+        }
     }
 
     public boolean trackStats(Trait trait) {

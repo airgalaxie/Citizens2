@@ -834,6 +834,10 @@ public class NMS {
         BRIDGE.positionInteractionText(player, interaction, mount, height);
     }
 
+    public static boolean registerSheepDyeListener() {
+        return BRIDGE.registerSheepDyeListener();
+    }
+
     public static void registerEntityClass(Class<?> clazz, Object type) {
         // TODO: is this used outside of Citizens? could remove this abstraction
         BRIDGE.registerEntityClass(clazz, type);
