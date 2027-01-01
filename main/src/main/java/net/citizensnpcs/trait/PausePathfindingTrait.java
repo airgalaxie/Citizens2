@@ -28,6 +28,16 @@ public class PausePathfindingTrait extends Trait {
         super("pausepathfinding");
     }
 
+    private void cancelPause() {
+        if (unpauseTaskId == null)
+            return;
+        if (unpauseTaskId != null) {
+            unpauseTaskId.cancel();
+            unpauseTaskId = null;
+        }
+        npc.getNavigator().setPaused(false);
+    }
+
     public int getLockoutDuration() {
         return lockoutDuration;
     }
@@ -40,12 +50,22 @@ public class PausePathfindingTrait extends Trait {
         return playerRange;
     }
 
+    @Override
+    public void onDespawn() {
+        cancelPause();
+    }
+
     @TraitEventHandler(@EventHandler(ignoreCancelled = true))
     public void onInteract(NPCRightClickEvent event) {
         if (lockoutDuration > t || !rightclick)
             return;
         pause();
         event.setDelayedCancellation(true);
+    }
+
+    @Override
+    public void onRemove() {
+        cancelPause();
     }
 
     private void pause() {
@@ -55,7 +75,10 @@ public class PausePathfindingTrait extends Trait {
         npc.getNavigator().cancelNavigation();
         npc.getNavigator().setPaused(true);
         unpauseTaskId = CitizensAPI.getScheduler().runEntityTaskLater(npc.getEntity(), () -> {
-            NMS.setPitch(npc.getEntity(), 0);
+            unpauseTaskId = null;
+            if (npc.isSpawned()) {
+                NMS.setPitch(npc.getEntity(), 0);
+            }
             npc.getNavigator().setPaused(false);
         }, pauseTicks <= 0 ? 20 : pauseTicks);
         t = 0;
