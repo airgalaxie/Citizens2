@@ -248,6 +248,14 @@ public interface NMSBridge {
         throw new UnsupportedOperationException();
     }
 
+    public default void setCopperGolemWeatheringTick(Entity golem, long tick) {
+        ((org.bukkit.entity.CopperGolem) golem).setNextWeatheringTick(tick);
+    }
+
+    public default void setMannequinHideDescription(Entity mannequin, boolean hide) {
+        ((org.bukkit.entity.Mannequin) mannequin).setHideDescription(hide);
+    }
+
     public default void setMannequinDescription(Entity mannequin, Object component) {
     }
 

@@ -30,6 +30,10 @@ Optional release module set:
 ./gradlew -Pprofile=spigot-release :dist:pluginJar
 ```
 
+The release JAR includes v26_2_R1, v26_3_R1, v26_4_R1 and v26_4_1_R1.
+Only Minecraft 26.4.1 selects v26_4_1_R1. Both 26.4 modules compile against
+the current Spigot 26.4.1 dependency.
+
 The release profile compiles every included NMS module and requires the
 corresponding Spigot artifacts to be resolvable from the configured Gradle
 repositories or the local dependency cache.
@@ -38,7 +42,7 @@ If no profile is passed, Gradle uses the `dev` profile. That builds only:
 
 ```text
 main
-v26_4_R1
+v26_4_1_R1
 ```
 
 So this command also uses the dev module set by default:
@@ -90,10 +94,10 @@ dist/target/Citizens-2.0.45-bGradle-build-Gradle-build.jar
 Build details:
 
 ```text
-The branch includes a Gradle 9.8.1 wrapper and uses the com.gradleup.shadow
+The branch includes a Gradle 9.9.4 wrapper and uses the com.gradleup.shadow
 9.6.1 plugin.
 
-Paper API 26.4 is selected by default through the version catalog.
+Paper API 26.4.1 is selected by default through the version catalog.
 
 The upstream Maven build intentionally puts both the full Spigot server and
 Paper API on the `main` provided compile classpath. Paper's Gradle metadata
@@ -103,7 +107,7 @@ removes only this replacement capability from Paper's component metadata to
 preserve the upstream compile classpath; both dependencies remain compile-only.
 
 The spigot-release profile requires all configured Spigot artifacts to exist
-locally or remotely. The default `dev` profile only resolves the current 26.4
+locally or remotely. The default `dev` profile only resolves the current 26.4.1
 module and is the normal development build.
 
 The Paper API version can be overridden with -PpaperVersion=<version>.

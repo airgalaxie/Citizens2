@@ -782,7 +782,9 @@ public class NMS {
                 break;
             case 26:
             case 27:
-                rev = "v" + version[0] + "_" + version[1] + "_R1";
+                // SpigotUtil retains only the major and minor version.
+                String apiVersion = Bukkit.getBukkitVersion();
+                rev = apiVersion.matches("26[.]4[.]1([.-].*)?") ? "v26_4_1_R1" : "v" + version[0] + "_" + version[1] + "_R1";
                 break;
         }
         Class<?> entity = null;
@@ -955,6 +957,14 @@ public class NMS {
 
     public static void setLyingDown(Entity cat, boolean lying) {
         BRIDGE.setLyingDown(cat, lying);
+    }
+
+    public static void setCopperGolemWeatheringTick(Entity golem, long tick) {
+        BRIDGE.setCopperGolemWeatheringTick(golem, tick);
+    }
+
+    public static void setMannequinHideDescription(Entity mannequin, boolean hide) {
+        BRIDGE.setMannequinHideDescription(mannequin, hide);
     }
 
     public static void setMannequinDescription(Entity mannequin, Object component) {
