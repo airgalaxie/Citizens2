@@ -10,6 +10,13 @@ gradle/libs.versions.toml
 
 Use the Gradle wrapper for all builds.
 
+Both profiles require the CitizensAPI sources JAR matching the binary dependency.
+The `:main:patchTraitLookup` task generates a corrected `TraitLookup.java` under
+`main/build/generated/sources/citizensApi`. It clears the stored trait reference
+on removal so a removed trait cannot keep handling events. If the upstream
+implementation changes, the task stops for review. Once CitizensAPI clears the
+reference itself, remove the patch and its sources dependency from `build.gradle`.
+
 Full verification build:
 
 ```bash

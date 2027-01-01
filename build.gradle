@@ -146,6 +146,33 @@ project(":main") {
         testImplementation rootProject.libs.reflections
     }
 
+    // Temporary fix for CitizensAPI 2.0.45: remove() clears the presence bit but retains the trait.
+    // Compile the matching source so other lookup implementations stay in sync with the API.
+    def apiSources = configurations.create("citizensApiSources") {
+        canBeConsumed = false
+        transitive = false
+    }
+    dependencies.add(apiSources.name, "net.citizensnpcs:citizensapi:${project.version}:sources")
+    def lookupPath = "net/citizensnpcs/api/trait/TraitLookup.java"
+    def generatedApi = layout.buildDirectory.dir("generated/sources/citizensApi")
+    def patchedApi = tasks.register("patchTraitLookup") {
+        inputs.files(apiSources)
+        outputs.dir(generatedApi)
+        doLast {
+            def original = zipTree(apiSources.singleFile).matching { include lookupPath }.singleFile
+            def source = original.getText("UTF-8").replace("\r\n", "\n")
+            def before = "Trait trait = traits[typeId];\n            sig[typeId >>> 6] &="
+            if (source.count(before) != 1) {
+                throw new GradleException("CitizensAPI TraitLookup changed. Review or remove the temporary fix.")
+            }
+            def target = generatedApi.get().file(lookupPath).asFile
+            target.parentFile.mkdirs()
+            target.setText(source.replace(before,
+                    "Trait trait = traits[typeId];\n            traits[typeId] = null;\n            sig[typeId >>> 6] &="), "UTF-8")
+        }
+    }
+    sourceSets.main.java.srcDir(patchedApi)
+
     def pluginVersion = project.version.toString()
     def pluginBuildNumber = rootProject.ext.buildNumber.toString()
     processResources {
